@@ -1,4 +1,5 @@
 import "./globals.css";
+import { TooltipProvider } from "@/components/ui/tooltip";
 import { Figtree, Inter } from "next/font/google";
 
 const figtree = Figtree({
@@ -21,7 +22,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       suppressHydrationWarning={true}
     >
       <body className="min-h-full flex flex-col typeset typeset-docs">
-        {children}
+        <TooltipProvider>{children}</TooltipProvider>
       </body>
     </html>
   );

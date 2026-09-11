@@ -1,9 +1,9 @@
 "use server";
 
-import { auth } from "@/auth";
 import { prisma } from "@/lib/db";
 import { revalidatePath } from "next/cache";
 import { TransactionType } from "@/generated/prisma/enums";
+import { getUserId } from "@/lib/get-user";
 
 export async function createTransaction(
   amount: number,
@@ -13,17 +13,12 @@ export async function createTransaction(
   description?: string,
   date?: Date,
 ) {
-  const session = await auth();
-
-  if (!session?.user?.id) {
-    throw new Error("No autorizado: no hay sesión activa");
-  }
-
+  const userId = await getUserId();
   const wallet = await prisma.wallet.findUnique({
     where: { id: walletId },
   });
 
-  if (!wallet || wallet.userId !== session.user.id) {
+  if (!wallet || wallet.userId !== userId) {
     throw new Error("Wallet no válido");
   }
 
@@ -31,7 +26,7 @@ export async function createTransaction(
     where: { id: categoryId },
   });
 
-  if (!category || category.userId !== session.user.id) {
+  if (!category || category.userId !== userId) {
     throw new Error("Categoría no válida");
   }
 

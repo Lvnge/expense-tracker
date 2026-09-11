@@ -1,15 +1,11 @@
 "use server";
 
-import { auth } from "@/auth";
+import { getUserId } from "@/lib/get-user";
 import { prisma } from "@/lib/db";
 import { revalidatePath } from "next/cache";
 
 export async function createCategory(name: string) {
-  const session = await auth();
-
-  if (!session?.user?.id) {
-    throw new Error("No autorizado: no hay sesión activa");
-  }
+  const userId = await getUserId();
   if (!name.trim()) {
     throw new Error("El nombre de la categoría no puede estar vacío");
   }
@@ -17,7 +13,7 @@ export async function createCategory(name: string) {
   const category = await prisma.category.create({
     data: {
       name,
-      userId: session.user.id,
+      userId,
     },
   });
   revalidatePath("/dashboard");

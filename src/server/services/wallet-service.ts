@@ -1,16 +1,13 @@
 "use server";
 
-import { auth } from "@/auth";
 import { prisma } from "@/lib/db";
 import { revalidatePath } from "next/cache";
 import { WalletType } from "@/generated/prisma/enums";
+import { getUserId } from "@/lib/get-user";
 
 export async function createWallet(name: string, type: WalletType) {
-  const session = await auth();
+  const userId = await getUserId();
 
-  if (!session?.user?.id) {
-    throw new Error("No autorizado: no hay sesión activa");
-  }
   if (!name.trim()) {
     throw new Error("El nombre de la categoría no puede estar vacío");
   }
@@ -19,7 +16,7 @@ export async function createWallet(name: string, type: WalletType) {
     data: {
       name,
       type,
-      userId: session.user.id,
+      userId,
     },
   });
   revalidatePath("/dashboard");
